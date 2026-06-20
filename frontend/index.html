@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Products</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <div class="container">
+      <h1>Products</h1>
+      <ul id="list"></ul>
+    </div>
+
+    <script src="node_modules/jquery/dist/jquery.min.js"></script>
+    <script>
+      const API = 'https://icjhthwpwd.execute-api.us-east-1.amazonaws.com/prod';
+
+      $.getJSON(API + '/products', function (products) {
+        products.forEach(function (p) {
+          $('#list').append(
+            $('<li>').append(
+              $('<a>').attr('href', 'product?id=' + p.id).html(
+                p.title + '<span class="arrow">›</span>'
+              )
+            )
+          );
+        });
+      });
+    </script>
+  </body>
+</html>
