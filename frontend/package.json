@@ -1,0 +1,10 @@
+{
+  "name": "product-service-frontend",
+  "version": "1.0.0",
+  "scripts": {
+    "start": "npx serve ."
+  },
+  "dependencies": {
+    "jquery": "^3.7.1"
+  }
+}

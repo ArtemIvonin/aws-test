@@ -1,16 +1,50 @@
-import * as cdk from 'aws-cdk-lib/core';
+import * as cdk from 'aws-cdk-lib';
 import { Construct } from 'constructs';
-// import * as sqs from 'aws-cdk-lib/aws-sqs';
+import * as lambda from 'aws-cdk-lib/aws-lambda';
+import * as apigateway from 'aws-cdk-lib/aws-apigateway';
+import { NodejsFunction } from 'aws-cdk-lib/aws-lambda-nodejs';
+import * as path from 'path';
 
 export class ProductServiceStack extends cdk.Stack {
   constructor(scope: Construct, id: string, props?: cdk.StackProps) {
     super(scope, id, props);
 
-    // The code that defines your stack goes here
+    const getProductsList = new NodejsFunction(this, 'GetProductsList', {
+      runtime: lambda.Runtime.NODEJS_20_X,
+      entry: path.join(__dirname, '../lambda/getProductsList.ts'),
+      handler: 'handler',
+    });
 
-    // example resource
-    // const queue = new sqs.Queue(this, 'ProductServiceQueue', {
-    //   visibilityTimeout: cdk.Duration.seconds(300)
-    // });
+    const getProductsById = new NodejsFunction(this, 'GetProductsById', {
+      runtime: lambda.Runtime.NODEJS_20_X,
+      entry: path.join(__dirname, '../lambda/getProductsById.ts'),
+      handler: 'handler',
+    });
+
+    const api = new apigateway.RestApi(this, 'ProductsApi', {
+      defaultCorsPreflightOptions: {
+        allowOrigins: apigateway.Cors.ALL_ORIGINS,
+        allowMethods: apigateway.Cors.ALL_METHODS,
+      },
+    });
+
+    const productsResource = api.root.addResource('products');
+
+    productsResource.addMethod(
+      'GET',
+      new apigateway.LambdaIntegration(getProductsList)
+    );
+
+    const productResource =
+      productsResource.addResource('{productId}');
+
+    productResource.addMethod(
+      'GET',
+      new apigateway.LambdaIntegration(getProductsById)
+    );
+
+    new cdk.CfnOutput(this, 'ApiUrl', {
+      value: api.url,
+    });
   }
 }
